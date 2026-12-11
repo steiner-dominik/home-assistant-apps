@@ -1,4 +1,10 @@
 <!-- https://developers.home-assistant.io/docs/apps/presentation#keeping-a-changelog -->
+## 2026.12.12
+
+- **Python 3.15** and current Svelte/Vite build tooling.
+- The server's dependencies are installed from a lockfile, each verified against its hash.
+- Versions now follow Home Assistant's own format `YYYY.M.N`.
+
 ## 2026.11.06.1
 
 - **Security and dependency updates**: the panel now runs on Python 3.14

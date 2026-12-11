@@ -1,4 +1,9 @@
 <!-- https://developers.home-assistant.io/docs/apps/presentation#keeping-a-changelog -->
+## 2026.12.12
+
+- **Security update**: built with Go 1.27.5, which fixes excessive CPU use in the HTTP/2 stack (GO-2026-7052).
+- Versions now follow Home Assistant's own format `YYYY.M.N`.
+
 ## 2026.11.06.1
 
 - **Security update**: built with Go 1.27.3, which includes the Go

@@ -1,4 +1,9 @@
 <!-- https://developers.home-assistant.io/docs/apps/presentation#keeping-a-changelog -->
+## 2026.12.0
+
+- **Python 3.15** base image with its security fixes. No changes to the collector or the report.
+- Versions now follow Home Assistant's own format `YYYY.M.N`.
+
 ## 26.11.01
 
 - **Security updates from the base image**: Python 3.14.10 and Alpine 3.24.4

@@ -1,4 +1,9 @@
 <!-- https://developers.home-assistant.io/docs/apps/presentation#keeping-a-changelog -->
+## 2026.12.0
+
+- **Security updates**: built with Go 1.27.5 (fixes GO-2026-7052, -7051, -7049 and -7038 in the HTTP and JSON libraries) on Alpine 3.25.
+- Versions now follow Home Assistant's own format `YYYY.M.N`.
+
 ## 26.11.01
 
 ### Changed
