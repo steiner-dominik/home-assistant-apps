@@ -2,7 +2,8 @@
 
 [![Open app repo on your Home Assistant instance][repo-badge]][repo-link]
 
-[![Check image tags](https://github.com/steiner-dominik/home-assistant-apps/actions/workflows/check-image.yml/badge.svg)](https://github.com/steiner-dominik/home-assistant-apps/actions/workflows/check-image.yml)
+[![CI](https://github.com/steiner-dominik/home-assistant-apps/actions/workflows/ci.yml/badge.svg)](https://github.com/steiner-dominik/home-assistant-apps/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/steiner-dominik/home-assistant-apps/badge)](https://scorecard.dev/viewer/?uri=github.com/steiner-dominik/home-assistant-apps)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-%E2%9D%A4-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/steiner-dominik)
@@ -59,6 +60,15 @@ Found a bug or have a feature request?
   [unifi-protect-timelapse](https://github.com/steiner-dominik/unifi-protect-timelapse/issues),
   [vmware-memory-report](https://github.com/steiner-dominik/vmware-memory-report/issues))
 - **Installation, app options, ingress** → [this repository's issues](https://github.com/steiner-dominik/home-assistant-apps/issues)
+
+## 🏷️ Versioning & releases
+
+Every app's `version` in its `config.yaml` is the CalVer release (`YYYY.M.N`, like
+Home Assistant) of its application repository, and the Supervisor pulls exactly
+that image tag. To ship an update: cut the release in the application repository
+(**Actions → Release → Run workflow**), then bump `version` and the app's
+`CHANGELOG.md` here in a pull request. CI
+refuses a bump whose image tag does not exist yet.
 
 ## ❤️ Support the project
 
