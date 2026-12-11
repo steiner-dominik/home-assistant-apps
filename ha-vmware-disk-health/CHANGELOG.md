@@ -1,4 +1,11 @@
 <!-- https://developers.home-assistant.io/docs/apps/presentation#keeping-a-changelog -->
+## 2026.12.0
+
+- **Python 3.15** (was 3.13) and current releases of every library.
+- The image installs its dependencies from the lockfile, each verified against its hash.
+- Release images now carry SBOM, build provenance and a signed attestation.
+- Versions now follow Home Assistant's own format `YYYY.M.N`.
+
 ## 26.11.06.1
 
 ### Changed

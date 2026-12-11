@@ -1,4 +1,10 @@
 <!-- https://developers.home-assistant.io/docs/apps/presentation#keeping-a-changelog -->
+## 2026.12.0
+
+- **Dependency updates**, including pypdf 7, on Python 3.15.
+- Release images now carry a signed build-provenance attestation.
+- Versions now follow Home Assistant's own format `YYYY.M.N`.
+
 ## 2026.11.26.1
 
 - **Several Tesla accounts in one instance**: add a partner's or a company
