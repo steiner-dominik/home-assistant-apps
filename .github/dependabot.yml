@@ -1,7 +1,7 @@
-# Keeps the GitHub Actions used by the checks up to date (pinned to commit
-# SHAs; Dependabot moves SHA and version comment together). The apps' own
-# dependencies live in their application repositories, each with its own
-# Dependabot configuration.
+# Dependabot: weekly, minor/patch grouped, majors separate, cooldown so brand-new
+# releases wait a few days. Security updates bypass schedule and cooldown.
+# Patch/minor updates merge automatically once CI is green (PR workflow);
+# majors and language runtime images (python/node/golang) wait for review.
 version: 2
 updates:
   - package-ecosystem: github-actions

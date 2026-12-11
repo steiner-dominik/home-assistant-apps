@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  options:
+    # Every non-optional option needs a default, or the Supervisor refuses the app.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Every non-optional option has a default
+        run: |
+          python3 - <<'PY'
+          import sys, pathlib, yaml
+
+          def missing(schema, options, path=""):
+              gaps = []
+              for key, spec in (schema or {}).items():
+                  here = f"{path}{key}"
+                  if isinstance(spec, str) and spec.rstrip().endswith("?"):
+                      continue
+                  if key not in (options or {}):
+                      gaps.append(here)
+                  elif isinstance(spec, dict):
+                      gaps += missing(spec, options.get(key) or {}, f"{here}.")
+              return gaps
+
+          failed = False
+          for config in sorted(pathlib.Path().glob("*/config.yaml")):
+              data = yaml.safe_load(config.read_text())
+              gaps = missing(data.get("schema", {}), data.get("options", {}))
+              if gaps:
+                  failed = True
+                  print(f"::error file={config}::no default for: {', '.join(gaps)}")
+              else:
+                  print(f"OK: {config.parent.name}")
+          sys.exit(1 if failed else 0)
+          PY
+
+  image:
+    # The Supervisor pulls <image>:<version>: publish the application release first.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify every config.yaml version has a published GHCR image
+        run: |
+          set -eu
+          fail=0
+          for cfg in */config.yaml; do
+            version=$(sed -n 's/^version: *"\(.*\)".*/\1/p' "$cfg")
+            image=$(sed -n 's/^image: *"\(.*\)".*/\1/p' "$cfg")
+            repo=${image#ghcr.io/}
+            echo "Checking ghcr.io/${repo}:${version} (${cfg})"
+            # Anonymous pull token works for public GHCR images
+            token=$(curl -fsSL "https://ghcr.io/token?scope=repository:${repo}:pull" | jq -r .token)
+            if ! curl -fsSL -o /dev/null \
+                -H "Authorization: Bearer ${token}" \
+                -H "Accept: application/vnd.oci.image.index.v1+json" \
+                -H "Accept: application/vnd.docker.distribution.manifest.list.v2+json" \
+                -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
+                "https://ghcr.io/v2/${repo}/manifests/${version}"; then
+              echo "::error file=${cfg}::No image ghcr.io/${repo}:${version} published yet — publish the application release first, then merge this bump."
+              fail=1
+            else
+              echo "OK: image tag ${version} exists"
+            fi
+          done
+          exit $fail
+
+  secrets:
+    uses: steiner-dominik/.github/.github/workflows/secrets.yml@21f277d784a46911e89c6a29bc48afd5b136fe33 # 2026.12.2
+    permissions:
+      contents: read
+      pull-requests: read
+
+  # Dependabot patch/minor updates merge only after every CI job above passed
+  # (works without branch rulesets, which private repos on GitHub Free lack).
+  dependabot:
+    needs: [options, image, secrets]
+    if: github.event_name == 'pull_request'
+    uses: steiner-dominik/.github/.github/workflows/dependabot-auto-merge.yml@21f277d784a46911e89c6a29bc48afd5b136fe33 # 2026.12.2
+    permissions:
+      contents: write
+      pull-requests: write
