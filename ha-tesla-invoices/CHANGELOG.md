@@ -1,10 +1,30 @@
 <!-- https://developers.home-assistant.io/docs/apps/presentation#keeping-a-changelog -->
+## 2026.12.3
+
+- A filter opens again on the second click (Home Assistant app on the Mac).
+- "Energy per month" also shows the minutes of charging billed by time.
+- "Average price per kWh": months without a price are bridged by a dashed line.
+- Search fields have a button to clear them, and the header stays in view.
+
+**Breaking changes if you update from 2026.12.0 or older:**
+
+- Only Home Assistant itself can reach the app now. If something of yours used
+  `http://…-tesla-invoices:9000` directly, it no longer works.
+- If the email settings still hold the example addresses, the email export is
+  treated as switched off.
+- The app checks for invoices every 60 instead of 15 minutes, unless you set
+  `polling_interval` yourself.
+- The CSV export has two more columns at the end: `document_type` and
+  `charging_minutes`.
+
+There is nothing to do for older invoices: the first start after the update
+refreshes them once in the background and emails nothing. All new features are
+listed under 2026.12.1 below.
+
 ## 2026.12.2
 
 Fixes: a clearer Files tab, PDFs fill the window in the Home Assistant apps, and
 charging billed by the minute (e.g. temporarily in Austria) shows its duration.
-
-**Updating from 2026.12.0 or older? Please read the notes for 2026.12.1 below.**
 
 ## 2026.12.1
 
