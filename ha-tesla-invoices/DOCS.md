@@ -56,18 +56,21 @@ All options are **optional** — the app runs and you sign in from the dashboard
 
 ```yaml
 refresh_token: ""
-polling_interval: 15
+polling_interval: 60
 default_currency: ""
 enable_email_export: false
 enable_charging_invoice: true
 enable_subscription_invoice: true
+publish_entities: true
+entity_prefix: tesla_invoices
 email:
-  from: sender_mail@example.com
-  to: receiver_mail@example.com
-  mailserver: mailserver.example.com
+  from: you@example.org          # yours, not these examples
+  to: accounting@example.org
+  mailserver: smtp.example.org
   port: 587
   user: ""
   password: ""
+  security: auto
 ```
 
 ### Option: `refresh_token` (optional)
@@ -88,7 +91,8 @@ before they expire, and stored in the app's private `/data` directory.
 
 ### Option: `polling_interval`
 
-How often (in minutes, 1-1440) the app checks for new invoices. Default: 15.
+How often (in minutes, 1-1440) the app checks for new invoices. Default: 60;
+more often gains nothing, because Tesla issues invoices hours after charging.
 
 ### Option: `default_currency`
 
@@ -131,6 +135,11 @@ Connectivity).
 > the dashboard shows a banner that nothing will be downloaded. Re-enable at
 > least one type to resume.
 
+### Options: `publish_entities`, `entity_prefix`
+
+Whether the app creates Home Assistant sensors (default: yes), and how their
+names start. See [Sensors](#sensors).
+
 ### Option: `email` (required if `enable_email_export` is set)
 
 Dictionary of email server settings:
@@ -138,10 +147,15 @@ Dictionary of email server settings:
 - `from`: sender address
 - `to`: recipient address
 - `mailserver`: mail server IP or FQDN
-- `port`: SMTP port — 587 (default) uses STARTTLS, 465 uses implicit TLS;
-  any other port is treated like 587 (STARTTLS)
+- `port`: SMTP port, 587 by default
+- `security`: `auto` (default) uses TLS on port 465 and STARTTLS on every other
+  port; `starttls` and `tls` force one of them; `none` sends without encryption
+  and is only meant for a mail relay in your own network
 - `user`: username to authenticate with the mail server (leave empty for no login)
 - `password`: password to authenticate with the mail server
+
+**Maintenance → Send test email** in the web UI checks these settings without
+waiting for an invoice.
 
 #### Example: Gmail
 
@@ -166,6 +180,40 @@ manually via the **Email** button in the dashboard, even when
 pre-filled with `email.to` — manual sends only require `mailserver` and
 `from` to be configured.
 
+## Sensors
+
+The app writes these straight to Home Assistant; no MQTT broker is needed. They
+are refreshed after every sync and every 10 minutes, so they come back shortly
+after Home Assistant restarts.
+
+| Entity | Meaning |
+|---|---|
+| `sensor.tesla_invoices_cost_this_month` | Cost of this month's invoices in your main currency. Other currencies are in the attribute `cost_by_currency`, never converted |
+| `sensor.tesla_invoices_energy_this_month` | Energy charged this month in kWh, with the number of sessions as `charging_sessions` |
+| `sensor.tesla_invoices_last_sync` | Time of the last successful sync; `result` says what went wrong, if anything |
+| `binary_sensor.tesla_invoices_login` | On while Tesla accepts the login of every connected account; the attribute `accounts` lists them |
+
+They cover **invoiced** charging only: charging at home is not included, and a
+session appears once Tesla has issued its invoice.
+
+If the Tesla login expires you already get a notification. To be told on your
+phone as well, create an automation (**Settings → Automations & scenes**):
+
+```yaml
+alias: Tesla login expired
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.tesla_invoices_login
+    from: "on"
+    to: "off"
+    for: "00:10:00"
+actions:
+  - action: notify.notify
+    data:
+      message: Tesla Invoices needs a new Tesla login.
+mode: single
+```
+
 ## Usage
 
 - The app checks for new invoices of the current and previous month on every
@@ -173,9 +221,15 @@ pre-filled with `email.to` — manual sends only require `mailserver` and
 - Timestamps in the log and the month boundaries of the sync window
   automatically use the **time zone configured in Home Assistant** — no
   setup needed.
+- If the Tesla login stops working, or syncing keeps failing for a day, the app
+  shows a **Home Assistant notification**. It disappears once syncing works again.
+- The web UI is only reachable through Home Assistant (ingress), which takes
+  care of the login. Other apps on the internal network are refused.
 - Open the app's **web UI** (ingress) to see the analytics dashboard with
-  monthly energy/cost charts, filter and search invoices, view or download
-  the PDFs, and export everything as CSV.
+  monthly energy/cost charts, a comparison with the year before, cost per
+  location, the average price per kWh and heatmaps of when you charge. The
+  **Invoices** tab lists every invoice to filter, search, view or download
+  the PDFs, and export what the filters show as CSV (ready for Excel) or ZIP.
 - The dashboard follows your system's light/dark appearance automatically;
   the **Auto / Light / Dark** switch in the top-right corner overrides it.
 - The dashboard is available in **English and German** and defaults to the
@@ -186,7 +240,7 @@ pre-filled with `email.to` — manual sends only require `mailserver` and
 - To download your **complete invoice history**, click **"Sync all history"**
   on the **Maintenance** tab. A specific month can also be fetched via the
   API: `POST api/sync?month=2025-11` (relative to the ingress URL; also
-  `all`, `cur`, `prev`). API calls that change state (`POST`/`DELETE`) must
+  `all`, `recent`, `cur`, `prev`). API calls that change state (`POST`/`DELETE`) must
   send an `X-Requested-With` header (any value) — requests without it are
   rejected to block cross-site request forgery.
 - The refresh token (and the automatically obtained access token) are stored
