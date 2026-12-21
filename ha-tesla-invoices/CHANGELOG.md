@@ -1,4 +1,44 @@
 <!-- https://developers.home-assistant.io/docs/apps/presentation#keeping-a-changelog -->
+## 2026.12.1
+
+**Please note when updating:**
+
+- Only Home Assistant itself can reach the app now. Before, any other app on
+  the internal network could read and delete invoices. If something of yours
+  used `http://…-tesla-invoices:9000` directly, it no longer works.
+- There is nothing to do for older invoices: the first start after the update
+  runs one full sync in the background. It refreshes their data, labels internal
+  documents and adds invoices of former cars. It emails nothing; what it finds
+  goes to the email backlog.
+- The full VIN could appear in earlier logs. Remove it before sharing old logs.
+- If the email settings still hold the example addresses, the email export is
+  now treated as switched off.
+- The app checks for invoices every 60 instead of 15 minutes, unless you set
+  `polling_interval` yourself.
+
+**New:**
+
+- **Internal documents are recognized** ([#4](https://github.com/steiner-dominik/home-assistant-apps/issues/4)):
+  in Portugal Tesla adds an internal document to every charging session. It is
+  labelled, not emailed automatically, and the session counts only once.
+- **Sensors** for cost and energy of this month, the last sync and the login.
+- **Statistics**: comparison with the year before, cost per location, average
+  price per kWh, and when you charge by weekday, time and month.
+- **Invoices have their own tab**: grouped by month with subtotals, with a detail
+  view (fees, email history, PDF) and a selection to email or download several.
+- **A notification when syncing stops working**, e.g. because the Tesla login
+  expired, and failed downloads and emails are shown instead of "ok".
+- **Sync now**, sync progress, test email, filtered CSV and ZIP exports (ready
+  for Excel), email status per invoice, and a phone layout.
+
+**Fixed:**
+
+- One failing car or invoice type no longer stops the whole sync.
+- A changed time zone no longer duplicates invoices.
+- Pressing Enter on "Cancel" no longer deletes the file.
+- The full list is in the
+  [application's changelog](https://github.com/steiner-dominik/tesla-invoices/blob/main/CHANGELOG.md).
+
 ## 2026.12.0
 
 - **Dependency updates**, including pypdf 7, on Python 3.15.

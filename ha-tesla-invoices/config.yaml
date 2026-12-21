@@ -1,6 +1,6 @@
 name: "Tesla Invoices"
 description: "Download Tesla charging and subscription invoices, with analytics dashboard and email export"
-version: "2026.12.0"
+version: "2026.12.1"
 slug: "tesla_invoices"
 url: "https://github.com/steiner-dominik/home-assistant-apps"
 # Prebuilt multi-arch image, published from the application source repo
@@ -14,7 +14,9 @@ ingress_port: 9000
 # so timestamps and sync windows match local time.
 hassio_api: true
 # Lets the app read the Home Assistant language from the Core API
-# (/core/api/config) so the dashboard defaults to it.
+# (/core/api/config) so the dashboard defaults to it, write its own sensors,
+# and show a notification when syncing stops working (e.g. the Tesla login
+# expired).
 homeassistant_api: true
 panel_icon: mdi:file-document-multiple
 panel_title: Tesla Invoices
@@ -25,15 +27,15 @@ arch:
   - amd64
 options:
   refresh_token: ""
-  polling_interval: 15
+  polling_interval: 60
   default_currency: ""
   enable_email_export: false
   enable_charging_invoice: true
   enable_subscription_invoice: true
+  publish_entities: true
+  entity_prefix: "tesla_invoices"
+  # No example addresses here: the app would take them for real settings
   email:
-    from: "sender_mail@example.com"
-    to: "receiver_mail@example.com"
-    mailserver: "mailserver.example.com"
     port: 587
     user: ""
     password: ""
@@ -44,6 +46,8 @@ schema:
   enable_email_export: bool
   enable_charging_invoice: bool
   enable_subscription_invoice: bool
+  publish_entities: bool
+  entity_prefix: match(^[a-z0-9]+(_[a-z0-9]+)*$)
   email:
     from: email?
     to: email?
@@ -51,3 +55,4 @@ schema:
     port: int?
     user: str?
     password: password?
+    security: list(auto|starttls|tls|none)?
