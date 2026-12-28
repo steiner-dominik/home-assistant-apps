@@ -140,6 +140,22 @@ Connectivity).
 Whether the app creates Home Assistant sensors (default: yes), and how their
 names start. See [Sensors](#sensors).
 
+### Option: `debug_mode` (optional)
+
+Off by default. Switch it on when you are asked for a report in a GitHub issue:
+
+1. In **Configuration**, turn on **Show unused optional configuration options**,
+   enable **Debug mode**, save, and restart the app.
+2. Open the web UI, go to **Maintenance** and scroll to the bottom. Click the
+   check you were asked for.
+3. Click **Copy report** and paste it into the issue.
+4. Switch debug mode off again.
+
+The checks only read. A report describes the structure of what Tesla answers
+(field names, types, counts, product codes, currencies and countries) and is
+built to leave out names, VINs, addresses, places, dates and amounts. Still, look
+through it before you post it.
+
 ### Option: `email` (required if `enable_email_export` is set)
 
 Dictionary of email server settings:
