@@ -47,7 +47,8 @@ a token obtained via the in-app login always takes precedence once present.
 **Several Tesla accounts** (e.g. yours and your partner's) can be connected to
 one instance: use *Maintenance → Add another Tesla account* in the dashboard.
 Every account syncs into the same dashboard, and an account filter appears as
-soon as there is more than one. The `refresh_token` option only ever applies
+soon as there is more than one. With *Email recipient* there, an account's
+invoices are emailed to its own address. The `refresh_token` option only ever applies
 to the main account; added accounts keep their tokens in `/data` too.
 
 ## Configuration
@@ -127,8 +128,8 @@ it if you only want subscription invoices.
 
 ### Option: `enable_subscription_invoice`
 
-Set to `true` (default) to also download subscription invoices (e.g. Premium
-Connectivity).
+Set to `true` (default) to also download subscription invoices (Premium
+Connectivity, and FSD / TAD). FSD bought once is not covered.
 
 > ℹ️ Disabling **both** invoice types is allowed and pauses all downloads:
 > syncs then only verify the Tesla connection (keeping the token fresh), and
@@ -161,7 +162,8 @@ through it before you post it.
 Dictionary of email server settings:
 
 - `from`: sender address
-- `to`: recipient address
+- `to`: recipient address. Each Tesla account can have its own instead, or
+  several separated by commas: **Maintenance → Email recipient** in the web UI
 - `mailserver`: mail server IP or FQDN
 - `port`: SMTP port, 587 by default
 - `security`: `auto` (default) uses TLS on port 465 and STARTTLS on every other
