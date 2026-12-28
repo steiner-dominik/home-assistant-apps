@@ -40,6 +40,11 @@ configuration:
     description: >-
       Start of the sensors' names, e.g. tesla_invoices for
       sensor.tesla_invoices_cost_this_month.
+  debug_mode:
+    name: Debug mode
+    description: >-
+      Shows checks for bug reports at the bottom of the Maintenance tab and
+      logs more. Only needed when you are asked for a report in a GitHub issue.
   email:
     name: Email settings
     description: >-

@@ -1,6 +1,6 @@
 name: "Tesla Invoices"
 description: "Download Tesla charging and subscription invoices, with analytics dashboard and email export"
-version: "2026.12.4"
+version: "2026.12.5"
 slug: "tesla_invoices"
 url: "https://github.com/steiner-dominik/home-assistant-apps"
 # Prebuilt multi-arch image, published from the application source repo
@@ -48,6 +48,8 @@ schema:
   enable_subscription_invoice: bool
   publish_entities: bool
   entity_prefix: match(^[a-z0-9]+(_[a-z0-9]+)*$)
+  # Optional, so it stays out of the way until someone is asked to use it
+  debug_mode: bool?
   email:
     from: email?
     to: email?
