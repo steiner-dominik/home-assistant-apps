@@ -208,11 +208,12 @@ after Home Assistant restarts.
 |---|---|
 | `sensor.tesla_invoices_cost_this_month` | Cost of this month's invoices in your main currency. Other currencies are in the attribute `cost_by_currency`, never converted |
 | `sensor.tesla_invoices_energy_this_month` | Energy charged this month in kWh, with the number of sessions as `charging_sessions` |
+| `sensor.tesla_invoices_last_charge_cost` | Cost of the last charging session in its own currency; date, vehicle, location and energy are attributes. `reported_by_car` is true if only the car knows about it |
 | `sensor.tesla_invoices_last_sync` | Time of the last successful sync; `result` says what went wrong, if anything |
 | `binary_sensor.tesla_invoices_login` | On while Tesla accepts the login of every connected account; the attribute `accounts` lists them |
 
-They cover **invoiced** charging only: charging at home is not included, and a
-session appears once Tesla has issued its invoice.
+They cover charging that **Tesla bills**, and free Supercharger sessions. Charging
+at home is not included.
 
 If the Tesla login expires you already get a notification. To be told on your
 phone as well, create an automation (**Settings → Automations & scenes**):
@@ -231,6 +232,17 @@ actions:
       message: Tesla Invoices needs a new Tesla login.
 mode: single
 ```
+
+## Charging someone else pays for
+
+If your company gets the invoices, e.g. through Tesla's fleet billing, Tesla lists
+neither the sessions nor the invoices in your account. The app then saves what the
+car reports about its last paid charge: date, cost and price per kWh. The energy is
+estimated from these, and there is no location and no PDF.
+
+Tesla only passes on the *last* charge. Sessions from before you installed the app
+cannot be added, and one is missed if you charge twice between two syncs
+(`polling_interval`). If an invoice appears later, it replaces the entry.
 
 ## Usage
 
